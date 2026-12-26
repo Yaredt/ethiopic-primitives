@@ -742,3 +742,65 @@ kbd {
 .ics-btn { margin-top: 12px; width: 100%; height: auto; min-height: 44px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 999px; font-size: 14px; transition: opacity .2s, transform .2s; z-index: 50; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* --- sharing ------------------------------------------------------------------ */
+.pill.share-app { display: inline-flex; align-items: center; gap: 6px; }
+.detail .big .day-share {
+  margin-left: auto;
+  flex: none;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--green);
+  cursor: pointer;
+}
+.detail .big .day-share:hover { background: var(--hover); }
+#share-sheet {
+  width: min(420px, calc(100vw - 24px));
+  margin: auto auto 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+@media (min-width: 641px) { #share-sheet { margin: 14vh auto auto; } }
+#share-sheet::backdrop { background: rgba(0, 0, 0, .35); }
+.share-preview {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  white-space: pre-line;
+  max-height: 9.5em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.share-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.share-opt {
+  display: grid; justify-items: center; gap: 6px;
+  padding: 10px 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit; font-size: 12px; font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-opt:hover { background: var(--hover); }
+.share-opt[hidden] { display: none; }
+.share-ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--hover); color: var(--ink); }
+.share-opt.tg .share-ico { background: #229ed9; }
+.share-opt.wa .share-ico { background: #25d366; }
+.share-opt.fb .share-ico { background: #1877f2; }
+/* Telegram first and largest: it is how most people here will send it */
+.share-opt.tg { grid-column: 1 / -1; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 12px; padding: 10px 14px; font-size: 15px; border-color: #229ed9; }
+@media (max-width: 640px) { .pill.share-app span { display: none; } .pill.share-app { padding: 0 10px; } }

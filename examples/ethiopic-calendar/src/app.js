@@ -299,6 +299,9 @@ function renderDetail() {
         <div class="headline">${esc(ethLong(d))}</div>
         <div class="subline">${esc(gregLong(f.greg, f.weekday))}${f.fromToday ? ` · ${esc(relative(f.fromToday))}` : ""}</div>
       </div>
+      <button type="button" class="day-share" data-share-day aria-label="${esc(t("shareDay"))}" title="${esc(t("shareDay"))}">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0-12l-4 4m4-4l4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+      </button>
     </div>
     ${hs.map(holidayCard).join("")}
     ${fo ? `<p class="fast-line">${fastingFact(d)}</p>` : ""}
@@ -335,14 +338,48 @@ function monthlyBlock(d) {
 }
 
 /** The day's Bible readings from the መጽሐፈ ግጻዌ (draft data in readings.js), when transcribed. */
-let shareText = "";
-async function shareReadings() {
-  const title = "Zemen Calendar";
-  try {
-    if (navigator.share) { await navigator.share({ title, text: shareText }); return; }
-  } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(shareText); toast(t("copied")); }
-  catch { window.prompt("", shareText); }
+let readingsShare = { text: "", url: "" };
+
+// --- sharing ----------------------------------------------------------------------------
+// One panel for every Share button: Telegram first (the most used messenger here), then
+// WhatsApp, Facebook, Copy, and the phone's own share menu for anything else.
+const SITE = "https://zemencalendars.com/";
+const dayUrl = (d) => (d.toJdn() === today.toJdn() ? SITE : `${SITE}?d=${ethIso(d)}`);
+let share = { text: "", url: SITE };
+
+function openShare(heading, text, url) {
+  share = { text, url };
+  const enc = encodeURIComponent;
+  $("share-h").textContent = heading;
+  $("share-preview").textContent = `${text}\n${url}`;
+  $("share-tg").href = `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}`;
+  $("share-wa").href = `https://wa.me/?text=${enc(`${text}\n${url}`)}`;
+  $("share-fb").href = `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`;
+  $("share-more").hidden = typeof navigator.share !== "function";
+  $("share-sheet").showModal();
+}
+function closeShare() { $("share-sheet").close(); }
+function shareReadings() { openShare(t("shareReadings"), readingsShare.text, readingsShare.url); }
+function shareSelectedDay() { openShare(t("shareDay"), dayShareText(state.selected), dayUrl(state.selected)); }
+async function copyShare() {
+  const all = `${share.text}\n${share.url}`;
+  try { await navigator.clipboard.writeText(all); toast(t("copied")); }
+  catch { window.prompt("", all); }
+}
+
+/** A day as a short message: date, its feasts, fast and principal saint. */
+function dayShareText(d) {
+  const g = d.toGregorian();
+  const lines = [`${ethLong(d)} (${gregLong(g)})`];
+  const hs = holidaysFor(d.year).filter((x) => x.date.toJdn() === d.toJdn());
+  for (const h of hs) lines.push(`• ${state.lang === "am" ? h.am : h.en}`);
+  const fo = fastOn(d);
+  if (fo) lines.push(`• ${state.lang === "am" ? fo.fast.am : fo.fast.en}`);
+  // The day's saint, unless a feast above already names them (ታኅሣሥ ገብርኤል on the 19th).
+  const saint = monthlyFeast(d)[0];
+  const saintWord = saint ? saint.am.split(" ").pop() : "";
+  if (saint && !hs.some((h) => h.am.includes(saintWord))) lines.push(`• ${state.lang === "am" ? saint.am : saint.en}`);
+  return lines.join("\n");
 }
 function toast(msg) {
   let el = document.getElementById("toast");
@@ -437,8 +474,7 @@ function readingsBlock(d) {
   if (mov) addSet("", mov);
   if (sun && !sun.missing) addSet("", sun);
   if (r) { lines.push(r.commemoration); addSet("", { morning: r.morning, kidase: r.kidase }); }
-  lines.push(`https://zemencalendars.com/?d=${ethIso(d)}`);
-  shareText = lines.join("\n");
+  readingsShare = { text: lines.join("\n"), url: dayUrl(d) };
   return `<div class="readings">
     <div class="r-head"><h4>${am ? "የዕለቱ ንባባት" : "Readings of the day"}</h4>
       <button type="button" class="r-share" data-share aria-label="${esc(t("shareReadings"))}">${esc(t("share"))}</button></div>
@@ -792,6 +828,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (t.dataset.share !== undefined) { shareReadings(); return; }
+  if (t.dataset.shareDay !== undefined) { shareSelectedDay(); return; }
   if (t.dataset.ics !== undefined) { downloadIcs(); return; }
   if (t.id === "back-to-cal") {
     document.querySelector(".cal").scrollIntoView({ behavior: smoothScroll(), block: "start" });
@@ -886,6 +923,20 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "t" || e.key === "T") {
     select(today, { focus: true });
   }
+});
+
+// share panel wiring
+$("share-app-btn").addEventListener("click", () => openShare(t("shareApp"), t("appBlurb"), SITE));
+$("share-close").addEventListener("click", closeShare);
+$("share-sheet").addEventListener("click", (e) => {
+  if (e.target === $("share-sheet")) { closeShare(); return; }
+  if (e.target.closest("a.share-opt")) setTimeout(closeShare, 0); // the link opens Telegram/WhatsApp/Facebook
+});
+$("share-copy").addEventListener("click", async () => { await copyShare(); closeShare(); });
+$("share-more").addEventListener("click", async () => {
+  try { await navigator.share({ title: "Zemen Calendar", text: share.text, url: share.url }); }
+  catch (e) { if (e && e.name === "AbortError") return; await copyShare(); }
+  closeShare();
 });
 
 // --- install as an app (PWA) ------------------------------------------------------------

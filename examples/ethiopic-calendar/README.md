@@ -21,7 +21,7 @@ numeral and fiscal value comes from the package.
   - **National:** Enkutatash, Adwa, Labour Day, Patriots' Victory, Ginbot 20, plus
     observances such as Martyrs' Day (Yekatit 12) and Nations, Nationalities & Peoples' Day.
   - **Orthodox:** Meskel, Genna, Timket, the Easter cycle (Hosanna, Siklet, Fasika, Erget,
-    Peraklitos, Debre Zeit) and major feasts (Hidar Tsion, Kulubi Gabriel, Filseta,
+    Peraklitos, Debre Zeit) and major feasts (Hidar Tsion, Tahsas and Hamle Gabriel, Filseta,
     Kidane Mehret, …). Julian-based feasts are placed through the package's JDN API.
     Nine more feasts (Tsedenia, Gishen, Qusqam, Kidist Selassie, Lidete Simeon, Megabit
     Meskel, Medhane Alem, Debre Mitmaq, Tsinseta LeMariam) follow the EOTC Medhane Alem
