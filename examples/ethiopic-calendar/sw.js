@@ -15,6 +15,7 @@ const PRECACHE = [
   "src/app.js",
   "src/model.js",
   "src/readings.js",
+  "src/i18n.js",
   "lib/index.js",
   "lib/calendar.js",
   "lib/jdn.js",

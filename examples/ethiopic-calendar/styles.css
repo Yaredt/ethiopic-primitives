@@ -680,3 +680,12 @@ kbd {
 .readings .r-sunday { margin: 4px 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--gold-soft); }
 .readings .r-sunday h4 { color: var(--gold); }
 .readings .r-sub { margin-top: 12px; color: var(--muted); }
+/* Day panel: a way back to the month on phones, the fast on its own line, the calendar
+   facts folded away, and the psalm's number in most Bibles. */
+.detail .back-to-cal { display: none; margin: -4px 0 10px; padding: 8px 12px; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+@media (max-width: 960px) { .detail .back-to-cal { display: inline-flex; align-items: center; } .detail { scroll-margin-top: 8px; } .cal { scroll-margin-top: 8px; } }
+.detail .fast-line { margin: 4px 0 10px; font-size: 13px; }
+.detail details.more { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.detail details.more > summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 0; min-height: 32px; }
+.detail details.more .facts { margin-top: 8px; }
+.readings .r-alt { font-weight: 400; color: var(--muted); font-size: 12px; }

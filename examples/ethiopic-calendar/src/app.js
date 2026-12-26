@@ -21,7 +21,8 @@ import {
   parseIsoDate,
   isoGregorian,
 } from "./model.js";
-import { readingsFor, sundayReadingsFor, movableReadingsFor, passageKey, READINGS_MONTHS } from "./readings.js";
+import { readingsFor, sundayReadingsFor, movableReadingsFor, passageKey, psalmInMostBibles, READINGS_MONTHS } from "./readings.js";
+import { t, setLang, applyStatic, GREG_MONTHS_AM } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -72,15 +73,28 @@ function ethLong(d, lang = state.lang) {
 function ethShort(d, lang = state.lang) {
   return `${monthName(d.month, lang)} ${n(d.day)}, ${n(d.year)}`;
 }
+/** A Gregorian month's name (1–12) in the label language; short = three letters in English. */
+function gm(month, short = false) {
+  if (state.lang === "am") return GREG_MONTHS_AM[month - 1];
+  const name = GREG_MONTHS[month - 1];
+  return short ? name.slice(0, 3) : name;
+}
+/** English Gregorian month names in a string (from model.js) → the label language. */
+function gmText(s) {
+  if (state.lang !== "am") return s;
+  return GREG_MONTHS.reduce((acc, name, i) => acc.replace(new RegExp(`\\b${name}\\b`, "g"), GREG_MONTHS_AM[i]), s);
+}
 function gregLong(g, weekday) {
-  const wd = weekday == null ? "" : WEEKDAYS[weekday].en + ", ";
-  return `${wd}${GREG_MONTHS[g.month - 1]} ${g.day}, ${g.year}`;
+  const wd = weekday == null ? "" : (state.lang === "am" ? WEEKDAYS[weekday].am : WEEKDAYS[weekday].en) + ", ";
+  return `${wd}${gm(g.month)} ${g.day}, ${g.year}`;
 }
 function relative(days) {
-  if (days === 0) return "Today";
-  if (days === 1) return "Tomorrow";
-  if (days === -1) return "Yesterday";
-  return days > 0 ? `In ${days.toLocaleString("en")} days` : `${(-days).toLocaleString("en")} days ago`;
+  if (days === 0) return t("today");
+  if (days === 1) return t("tomorrow");
+  if (days === -1) return t("yesterday");
+  const k = Math.abs(days).toLocaleString("en");
+  if (state.lang === "am") return days > 0 ? `ከ${k} ቀን በኋላ` : `ከ${k} ቀን በፊት`;
+  return days > 0 ? `In ${k} days` : `${k} days ago`;
 }
 function fastClass(date) {
   if (state.fasts !== "on") return "";
@@ -110,6 +124,8 @@ function shortName(h) {
 // --- render -------------------------------------------------------------------------
 function render() {
   document.documentElement.lang = state.lang;
+  setLang(state.lang);
+  applyStatic();
   if (state.theme) document.documentElement.dataset.theme = state.theme;
   else delete document.documentElement.dataset.theme;
 
@@ -118,7 +134,7 @@ function render() {
   for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-checked", String(b.dataset.view === state.view));
 
   $("today-line").innerHTML =
-    `Today is <b>${esc(ethLong(today))}</b> · ${esc(gregLong(today.toGregorian()))}`;
+    `${esc(t("todayIs"))} <b>${esc(ethLong(today))}</b> · ${esc(gregLong(today.toGregorian()))}`;
 
   if (state.view === "month") renderMonth();
   else renderYear();
@@ -132,9 +148,9 @@ function renderMonth() {
   const { year, month } = state;
   $("cal-title").innerHTML =
     `${esc(monthName(month, state.lang))} ${esc(n(year))}<span class="sub">${esc(monthName(month, other()))}</span>`;
-  $("cal-span").textContent = gregorianSpan(year, month);
-  $("prev-btn").setAttribute("aria-label", "Previous month");
-  $("next-btn").setAttribute("aria-label", "Next month");
+  $("cal-span").textContent = gmText(gregorianSpan(year, month));
+  $("prev-btn").setAttribute("aria-label", t("prevMonth"));
+  $("next-btn").setAttribute("aria-label", t("nextMonth"));
 
   const weeks = monthGrid(year, month);
   const hol = holidayIndex([year - 1, year, year + 1]);
@@ -164,7 +180,7 @@ function renderMonth() {
       if (jdn === todayJdn) cls.push("today");
       if (jdn === selJdn) cls.push("selected");
       const gLabel = greg.day === 1 || (r === 0 && c === 0) || (!outside && date.day === 1)
-        ? `${GREG_MONTHS[greg.month - 1].slice(0, 3)} ${greg.day}`
+        ? `${gm(greg.month, true)} ${greg.day}`
         : String(greg.day);
       const hText = hs.map((h) => shortName(h) + (h.estimated ? " ≈" : "")).join(" · ");
       const saint = !hs.length && state.saints === "on" ? monthlyFeast(date)[0] : null;
@@ -184,7 +200,9 @@ function renderMonth() {
 
   if (month === 13) {
     const days = EthiopianDate.daysInMonth(year, 13);
-    html += `<p class="pagume-note"><b>${esc(monthName(13, state.lang))}</b> is the 13th month — ${days} days this year${
+    html += state.lang === "am"
+      ? `<p class="pagume-note"><b>${esc(monthName(13, "am"))}</b> ፲፫ኛው ወር ነው፤ በዚህ ዓመት ${esc(n(days))} ቀናት አሉት${days === 6 ? " (ሠግር ዓመት)" : ""}። ሌሎቹ ፲፪ ወራት ሁልጊዜ ፴ ቀናት አላቸው።</p>`
+      : `<p class="pagume-note"><b>${esc(monthName(13, state.lang))}</b> is the 13th month — ${days} days this year${
       days === 6 ? " (a leap year)" : ""}. The other twelve months always have 30.</p>`;
   }
   $("view").innerHTML = html;
@@ -197,9 +215,9 @@ function renderYear() {
     `${esc(n(year))}<span class="sub">${state.lang === "am" ? "ዘመነ " + esc(ev.am) : "Year of " + esc(ev.en)}</span>`;
   const a = new EthiopianDate(year, 1, 1).toGregorian();
   const b = new EthiopianDate(year, 13, EthiopianDate.daysInMonth(year, 13)).toGregorian();
-  $("cal-span").textContent = `${GREG_MONTHS[a.month - 1]} ${a.day}, ${a.year} – ${GREG_MONTHS[b.month - 1]} ${b.day}, ${b.year}`;
-  $("prev-btn").setAttribute("aria-label", "Previous year");
-  $("next-btn").setAttribute("aria-label", "Next year");
+  $("cal-span").textContent = `${gm(a.month)} ${a.day}, ${a.year} – ${gm(b.month)} ${b.day}, ${b.year}`;
+  $("prev-btn").setAttribute("aria-label", t("prevYear"));
+  $("next-btn").setAttribute("aria-label", t("nextYear"));
 
   const hol = holidayIndex([year]);
   const todayJdn = today.toJdn();
@@ -207,7 +225,7 @@ function renderYear() {
   for (let m = 1; m <= 13; m++) {
     const isCur = today.year === year && today.month === m;
     html += `<button type="button" class="mini${isCur ? " current" : ""}" data-month="${m}" aria-label="${esc(monthName(m, "en"))} ${year}">
-      <header><b>${esc(monthName(m, state.lang))}</b><span>${esc(gregorianSpan(year, m).replace(/ \d{4}/g, ""))}</span></header>
+      <header><b>${esc(monthName(m, state.lang))}</b><span>${esc(gmText(gregorianSpan(year, m).replace(/ \d{4}/g, "")))}</span></header>
       <div class="mgrid">`;
     for (const w of WEEKDAYS) html += `<span class="w">${esc(state.lang === "am" ? w.am.slice(0, 1) : w.en.slice(0, 1))}</span>`;
     for (const week of monthGrid(year, m)) {
@@ -230,12 +248,12 @@ function renderYear() {
 function legend() {
   const on = state.fasts === "on";
   return `<div class="legend">
-    <span><i class="lg-hol"></i>Public holiday</span>
-    <span><i class="lg-obs"></i>Feast / observance</span>
-    ${on ? `<span><i class="lg-fast"></i>Fasting season</span><span><i class="lg-weekly"></i>Wed &amp; Fri fast</span>` : ""}
+    <span><i class="lg-hol"></i>${esc(t("publicHoliday"))}</span>
+    <span><i class="lg-obs"></i>${esc(t("feastObs"))}</span>
+    ${on ? `<span><i class="lg-fast"></i>${esc(t("fastingSeason"))}</span><span><i class="lg-weekly"></i>${esc(t("wedFriFast"))}</span>` : ""}
     <span class="toggles">
-      <label class="switch"><input type="checkbox" id="saints-toggle"${state.saints === "on" ? " checked" : ""} /> Show saints' days</label>
-      <label class="switch"><input type="checkbox" id="fasts-toggle"${on ? " checked" : ""} /> Show fasts</label>
+      <label class="switch"><input type="checkbox" id="saints-toggle"${state.saints === "on" ? " checked" : ""} /> ${esc(t("showSaints"))}</label>
+      <label class="switch"><input type="checkbox" id="fasts-toggle"${on ? " checked" : ""} /> ${esc(t("showFasts"))}</label>
     </span>
   </div>`;
 }
@@ -246,33 +264,40 @@ function renderDetail() {
   const hs = holidaysFor(d.year).filter((h) => h.date.toJdn() === d.toJdn());
   const ev = f.evangelist;
   const rows = [
-    ["Gregorian", esc(gregLong(f.greg, f.weekday))],
-    ["Day of year", `${esc(n(f.dayOfYear))} / ${esc(n(f.daysInYear))}`],
-    ["Year", f.leap ? `<span class="chip">Leap · ${esc(n(366))} days</span>` : `Common · ${esc(n(365))} days`],
-    ["Evangelist", `<span lang="am">ዘመነ ${esc(ev.am)}</span> · ${esc(ev.en)}`],
-    ["Amete Alem", esc(n(f.alemYear))],
-    ["Fiscal", `FY ${esc(n(f.fiscal.year))} · Q${esc(n(f.fiscal.quarter))} · P${esc(n(f.fiscal.period))}`],
-    ["Fasting", fastingFact(d)],
-    ["Relative", esc(relative(f.fromToday))],
+    [t("gregorian"), esc(gregLong(f.greg, f.weekday))],
+    [t("dayOfYear"), `${esc(n(f.dayOfYear))} / ${esc(n(f.daysInYear))}`],
+    [t("year"), f.leap ? `<span class="chip">${esc(t("leapYear"))} · ${esc(n(366))} ${esc(t("days"))}</span>` : `${esc(t("commonYear"))} · ${esc(n(365))} ${esc(t("days"))}`],
+    [t("evangelist"), `<span lang="am">ዘመነ ${esc(ev.am)}</span> · ${esc(ev.en)}`],
+    [t("ameteAlem"), esc(n(f.alemYear))],
+    [t("fiscal"), `FY ${esc(n(f.fiscal.year))} · Q${esc(n(f.fiscal.quarter))} · P${esc(n(f.fiscal.period))}`],
+    [t("relative"), esc(relative(f.fromToday))],
   ];
+  // What a churchgoer opens a day for comes first: the date, its feast and fast, the
+  // saints and the readings. The calendar facts are one tap away under "More about this date".
+  const fo = fastOn(d);
   $("detail").innerHTML = `
+    <button type="button" class="back-to-cal" id="back-to-cal">↑ ${esc(t("backToMonth"))}</button>
     <div class="big">
       <div class="badge">${esc(n(d.day))}</div>
       <div>
         <div class="headline">${esc(ethLong(d))}</div>
-        <div class="subline">${esc(ethShort(d, other()))}</div>
+        <div class="subline">${esc(gregLong(f.greg, f.weekday))}${f.fromToday ? ` · ${esc(relative(f.fromToday))}` : ""}</div>
       </div>
     </div>
     ${hs.map(holidayCard).join("")}
-    <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    ${fo ? `<p class="fast-line">${fastingFact(d)}</p>` : ""}
     ${monthlyBlock(d)}
-    ${readingsBlock(d)}`;
+    ${readingsBlock(d)}
+    <details class="more">
+      <summary>${esc(t("moreAboutDate"))}</summary>
+      <dl class="facts">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
+    </details>`;
 }
 
 function holidayCard(h) {
-  const kind = h.kind === "public" ? "Public holiday" : "Not a day off";
+  const kind = h.kind === "public" ? t("publicHoliday") : t("notDayOff");
   const extra = [
-    h.estimated ? (h.group === "islamic" ? "Estimated — set by moon sighting, may differ by a day" : "Approximate date") : "",
+    h.estimated ? (h.group === "islamic" ? t("estimatedMoon") : t("approximate")) : "",
     h.note || "",
   ].filter(Boolean);
   return `<div class="hol ${h.kind}">
@@ -318,9 +343,17 @@ function readingsBlock(d) {
     else if (x.end != null) s += x.end < x.verse ? `–${n(x.chapter + 1)}:${n(x.end)}` : `–${n(x.end)}`;
     return s;
   };
+  // The Gitsawe numbers psalms as the Ethiopian (Septuagint) psalter; most Bibles, the
+  // Amharic one included, use the Hebrew numbering, so show that too where it differs.
+  const alt = (x) => {
+    if (!x.book || x.book.key !== "PSA" || x.chapter == null || x.verse == null) return "";
+    const h = psalmInMostBibles(x.chapter, x.verse);
+    if (h.chapter === x.chapter && h.verse === x.verse) return "";
+    return ` <span class="r-alt">(${esc(n(h.chapter))}:${esc(n(h.verse))} ${esc(t("inMostBibles"))})</span>`;
+  };
   const head = (x) => `
       <span class="r-kind">${am ? `<span lang="am">${esc(x.kind[0])}</span>` : esc(x.kind[1])}</span>
-      <span class="r-ref">${esc(ref(x))}${x.check ? ` <span class="r-check" title="${am ? "ከመጽሐፉ ጋር ገና አልተመሳከረም" : "Not yet checked against the book"}">?</span>` : ""}</span>
+      <span class="r-ref">${esc(ref(x))}${alt(x)}${x.check ? ` <span class="r-check" title="${am ? "ከመጽሐፉ ጋር ገና አልተመሳከረም" : "Not yet checked against the book"}">?</span>` : ""}</span>
       <span class="r-inc" lang="gez">${esc(x.incipit)}</span>`;
   // A reading with a resolvable reference opens to its verses (loaded on first open).
   const item = (file) => (x) => {
@@ -464,15 +497,18 @@ document.addEventListener("click", (e) => {
 
 function fastingFact(d) {
   const fo = fastOn(d);
-  if (!fo) return '<span class="muted">No fast</span>';
+  if (!fo) return `<span class="muted">${esc(t("noFast"))}</span>`;
   const name = state.lang === "am" ? `<span lang="am">${esc(fo.fast.am)}</span>` : esc(fo.fast.en);
   if (fo.dayNumber == null) return `<span class="fast-chip weekly">${name}</span>`;
-  return `<span class="fast-chip">${name}</span><br><span class="muted">day ${esc(n(fo.dayNumber))} of ${esc(n(fo.fast.days))}</span>`;
+  const count = state.lang === "am"
+    ? `ከ${n(fo.fast.days)} ቀናት ${n(fo.dayNumber)}ኛው ቀን`
+    : `day ${n(fo.dayNumber)} of ${n(fo.fast.days)}`;
+  return `<span class="fast-chip">${name}</span> <span class="muted">${esc(count)}</span>`;
 }
 
 function renderFasts() {
   const y = state.year;
-  $("fast-h").textContent = `Fasting seasons · ${n(y)}`;
+  $("fast-h").textContent = `${t("fastingSeasons")} · ${n(y)}`;
   const todayJdn = today.toJdn();
   $("fasts").innerHTML = fastsFor(y)
     .map((f) => {
@@ -485,14 +521,14 @@ function renderFasts() {
       const g1 = f.start.toGregorian();
       const g2 = f.end.toGregorian();
       const gRange = f.days === 1
-        ? `${GREG_MONTHS[g1.month - 1].slice(0, 3)} ${g1.day}`
-        : `${GREG_MONTHS[g1.month - 1].slice(0, 3)} ${g1.day} – ${GREG_MONTHS[g2.month - 1].slice(0, 3)} ${g2.day}`;
+        ? `${gm(g1.month, true)} ${g1.day}`
+        : `${gm(g1.month, true)} ${g1.day} – ${gm(g2.month, true)} ${g2.day}`;
       return `<li class="${status.trim()}">
         <button type="button" data-jdn="${s}">
           <span class="bar"></span>
-          <span class="fname">${state.lang === "am" ? `<span lang="am">${esc(f.am)}</span>` : esc(f.en)}${status === " now" ? ' <span class="now-tag">now</span>' : ""}
+          <span class="fname">${state.lang === "am" ? `<span lang="am">${esc(f.am)}</span>` : esc(f.en)}${status === " now" ? ` <span class="now-tag">${esc(t("now"))}</span>` : ""}
             <span class="when">${esc(range)} · ${esc(gRange)}</span></span>
-          <span class="len">${esc(n(f.days))}${f.days === 1 ? " day" : " days"}</span>
+          <span class="len">${esc(n(f.days))} ${esc(f.days === 1 ? t("day") : t("days"))}</span>
         </button></li>`;
     })
     .join("");
@@ -502,10 +538,10 @@ function renderHolidays() {
   const y = state.year;
   const all = holidaysFor(y);
   const list = all.filter(shown);
-  $("hol-h").textContent = `Holidays · ${n(y)}`;
+  $("hol-h").textContent = `${t("holidays")} · ${n(y)}`;
   const chips = [
-    { key: "all", label: state.lang === "am" ? "ሁሉም" : "All" },
-    { key: "public", label: state.lang === "am" ? "የሕዝብ በዓል" : "Public" },
+    { key: "all", label: t("all") },
+    { key: "public", label: t("publicShort") },
     ...GROUPS.map((g) => ({ key: g.key, label: groupName(g.key) })),
   ];
   $("hol-filter").innerHTML = chips
@@ -528,12 +564,12 @@ function renderHolidays() {
     html += `<li class="${h.kind}${past ? " past" : ""}">
         <button type="button" data-jdn="${h.date.toJdn()}">
           <span class="dot"></span>
-          <span class="hname"><span>${state.lang === "am" ? `<span lang="am">${esc(h.am)}</span>` : esc(h.en)}${h.estimated ? ' <span class="est" title="Estimated date">≈</span>' : ""}</span>
-            <span class="tag">${esc(groupName(h.group))}${h.kind === "public" ? " · " + (state.lang === "am" ? "የሕዝብ በዓል" : "public") : ""}</span></span>
-          <span class="when">${esc(n(h.date.day))} · ${GREG_MONTHS[g.month - 1].slice(0, 3)} ${g.day}</span>
+          <span class="hname"><span>${state.lang === "am" ? `<span lang="am">${esc(h.am)}</span>` : esc(h.en)}${h.estimated ? ` <span class="est" title="${esc(t("estimatedDate"))}">≈</span>` : ""}</span>
+            <span class="tag">${esc(groupName(h.group))}${h.kind === "public" ? " · " + t("publicTag") : ""}</span></span>
+          <span class="when">${esc(n(h.date.day))} · ${esc(gm(g.month, true))} ${g.day}</span>
         </button></li>`;
   }
-  $("holidays").innerHTML = html || `<li class="empty">None this year.</li>`;
+  $("holidays").innerHTML = html || `<li class="empty">${esc(t("noneThisYear"))}</li>`;
 }
 
 function renderConverterMonths() {
@@ -545,7 +581,7 @@ function renderConverterMonths() {
 
 // --- converter ------------------------------------------------------------------------
 function jumpButton(d) {
-  return ` <button type="button" data-jdn="${d.toJdn()}">Show</button>`;
+  return ` <button type="button" data-jdn="${d.toJdn()}">${esc(t("show"))}</button>`;
 }
 function convertFromGregorian() {
   const out = $("conv-greg-out");
@@ -640,7 +676,7 @@ function slide(delta) {
 // --- month / year picker (tap the title) -------------------------------------------------
 const jump = { year: state.year };
 function renderJump() {
-  $("jump-h").textContent = state.lang === "am" ? "ወደ ቀን ሂድ" : "Go to";
+  $("jump-h").textContent = t("goTo");
   $("jump-year").value = jump.year;
   $("jump-months").innerHTML = MONTHS.map((m, i) => {
     const month = i + 1;
@@ -689,6 +725,9 @@ $("jump-today").addEventListener("click", () => { closeJump(); select(today); })
 $("jump").addEventListener("click", (e) => { if (e.target === $("jump")) closeJump(); });
 
 // --- events ---------------------------------------------------------------------------
+const narrow = () => window.matchMedia("(max-width: 960px)").matches;
+const smoothScroll = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
@@ -703,10 +742,18 @@ document.addEventListener("click", (e) => {
     render();
     return;
   }
+  if (t.id === "back-to-cal") {
+    document.querySelector(".cal").scrollIntoView({ behavior: smoothScroll(), block: "start" });
+    return;
+  }
   if (t.dataset.jdn) {
     const d = EthiopianDate.fromJdn(Number(t.dataset.jdn));
     if (state.view === "year" && !t.classList.contains("day")) state.view = "month";
-    select(d, { focus: t.classList.contains("day") });
+    const isDay = t.classList.contains("day");
+    select(d, { focus: isDay && !narrow() });
+    // On a phone the day panel is below the calendar: bring it into view, or a tap on a
+    // day would seem to do nothing.
+    if (isDay && narrow()) $("detail").scrollIntoView({ behavior: smoothScroll(), block: "start" });
     return;
   }
 });
