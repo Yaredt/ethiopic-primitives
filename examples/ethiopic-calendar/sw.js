@@ -3,7 +3,7 @@
 // refreshing it in the background (stale-while-revalidate), so a new deploy
 // shows up on the next launch. The Pages deploy stamps VERSION with the commit, so every
 // deploy installs a fresh copy; bump it by hand only for local testing.
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = `ethcal-${VERSION}`;
 
 const PRECACHE = [
