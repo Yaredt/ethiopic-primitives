@@ -35,20 +35,20 @@
           <p class="today-line" id="today-line"></p>
         </div>
       </div>
-      <div class="prefs" role="group" aria-label="Display preferences">
-        <div class="seg" role="radiogroup" aria-label="Label language">
+      <div class="prefs" role="group" aria-label="Display preferences" data-i18n-aria="prefs">
+        <div class="seg" role="radiogroup" aria-label="Label language" data-i18n-aria="labelLang">
           <button type="button" data-lang="am" role="radio">አማርኛ</button>
           <button type="button" data-lang="en" role="radio">English</button>
         </div>
-        <div class="seg" role="radiogroup" aria-label="Numerals">
+        <div class="seg" role="radiogroup" aria-label="Numerals" data-i18n-aria="numerals">
           <button type="button" data-num="arabic" role="radio">123</button>
           <button type="button" data-num="geez" role="radio" title="Ge'ez numerals">፩፪፫</button>
         </div>
         <button type="button" class="pill install" id="install-btn" hidden>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
-          <span>Install app</span>
+          <span data-i18n="installApp">Install app</span>
         </button>
-        <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode" data-i18n-aria="darkMode">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
         </button>
       </div>
@@ -63,7 +63,7 @@
             </button>
             <div class="title-block">
               <h2 class="title-h">
-                <button type="button" id="title-btn" aria-haspopup="dialog" aria-label="Choose month and year">
+                <button type="button" id="title-btn" aria-haspopup="dialog" aria-label="Choose month and year" data-i18n-aria="chooseMonth">
                   <span id="cal-title"></span>
                   <svg class="caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
                 </button>
@@ -75,10 +75,10 @@
             </button>
           </div>
           <div class="tools">
-            <button type="button" class="pill" id="today-btn">Today</button>
-            <div class="seg" role="radiogroup" aria-label="View">
-              <button type="button" data-view="month" role="radio">Month</button>
-              <button type="button" data-view="year" role="radio">Year</button>
+            <button type="button" class="pill" id="today-btn" data-i18n="today">Today</button>
+            <div class="seg" role="radiogroup" aria-label="View" data-i18n-aria="view">
+              <button type="button" data-view="month" role="radio" data-i18n="month">Month</button>
+              <button type="button" data-view="year" role="radio" data-i18n="year">Year</button>
             </div>
           </div>
         </div>
@@ -86,7 +86,7 @@
         <div id="view" class="view"></div>
 
         <p class="kbd-hint">
-          <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>PgUp</kbd><kbd>PgDn</kbd> month · <kbd>T</kbd> today · swipe the calendar to change month
+          <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="kbdMove">move</span> · <kbd>PgUp</kbd><kbd>PgDn</kbd> <span data-i18n="kbdMonth">month</span> · <kbd>T</kbd> <span data-i18n="kbdToday">today</span> · <span data-i18n="kbdSwipe">swipe the calendar to change month</span>
         </p>
       </section>
 
@@ -94,19 +94,19 @@
         <section class="card detail" id="detail" aria-live="polite"></section>
 
         <section class="card" aria-labelledby="conv-h">
-          <h3 id="conv-h">Convert a date</h3>
+          <h3 id="conv-h" data-i18n="convertDate">Convert a date</h3>
           <div class="conv">
-            <label>Gregorian
+            <label><span data-i18n="gregorian">Gregorian</span>
               <input type="date" id="conv-greg" />
             </label>
             <div class="conv-out" id="conv-greg-out"></div>
           </div>
           <div class="conv">
-            <span class="lbl">Ethiopian</span>
+            <span class="lbl" data-i18n="ethiopian">Ethiopian</span>
             <div class="eth-inputs">
-              <input type="number" id="conv-eth-day" min="1" max="30" aria-label="Day" />
-              <select id="conv-eth-month" aria-label="Month"></select>
-              <input type="number" id="conv-eth-year" aria-label="Year" />
+              <input type="number" id="conv-eth-day" min="1" max="30" aria-label="Day" data-i18n-aria="dayField" />
+              <select id="conv-eth-month" aria-label="Month" data-i18n-aria="month"></select>
+              <input type="number" id="conv-eth-year" aria-label="Year" data-i18n-aria="year" />
             </div>
             <div class="conv-out" id="conv-eth-out"></div>
           </div>
@@ -115,52 +115,49 @@
         <section class="card" aria-labelledby="fast-h">
           <h3 id="fast-h"></h3>
           <ul class="fasts" id="fasts"></ul>
-          <p class="note">Also every Wednesday and Friday, except in the fifty days from Fasika to Pentecost and when Genna or Timket falls on one. Dates follow the Ethiopian Orthodox Tewahedo Church; check with your parish for local practice.</p>
+          <p class="note" data-i18n="fastsNote">Also every Wednesday and Friday, except in the fifty days from Fasika to Pentecost and when Genna or Timket falls on one. Dates follow the Ethiopian Orthodox Tewahedo Church; check with your parish for local practice.</p>
         </section>
 
         <section class="card" aria-labelledby="hol-h">
           <h3 id="hol-h"></h3>
-          <div class="chips" id="hol-filter" role="group" aria-label="Filter holidays"></div>
+          <div class="chips" id="hol-filter" role="group" aria-label="Filter holidays" data-i18n-aria="filterHolidays"></div>
           <ul class="holidays" id="holidays"></ul>
-          <p class="note"><b>≈</b> marks estimated dates. Islamic holidays are fixed each year by moon sighting and may move by a day; Irreecha is set by the Abba Gadaa councils. Monthly saints' days follow the list published by ethiopianorthodox.org.</p>
+          <p class="note" data-i18n="holidaysNote">≈ marks estimated dates. Islamic holidays are fixed each year by moon sighting and may move by a day; Irreecha is set by the Abba Gadaa councils. Monthly saints' days follow the list published by ethiopianorthodox.org.</p>
         </section>
       </aside>
     </main>
 
     <footer class="foot">
       <b>Zemen Calendar</b> · <a href="https://zemencalendars.com/">zemencalendars.com</a> ·
-      Offline &amp; deterministic — every conversion, weekday, numeral and fiscal value comes from
-      <a href="https://github.com/Yaredt/ethiopic-primitives"><code>ethiopic-primitives</code></a>.
-      “Today” is read from your clock only to pick the starting page. ·
-      <a href="./privacy.html">Privacy</a>
+      <span data-i18n="footWorks">Free, works offline, no ads or tracking.</span> ·
+      <a href="./privacy.html" data-i18n="privacy">Privacy</a> ·
+      <a href="https://github.com/Yaredt/ethiopic-primitives" data-i18n="source">Source</a>
     </footer>
 
     <dialog id="jump" aria-labelledby="jump-h">
       <div class="jump-head">
-        <h3 id="jump-h">Go to</h3>
-        <button type="button" class="icon-btn" id="jump-close" aria-label="Close">
+        <h3 id="jump-h" data-i18n="goTo">Go to</h3>
+        <button type="button" class="icon-btn" id="jump-close" aria-label="Close" data-i18n-aria="close">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
       <div class="jump-year">
-        <button type="button" class="nav-arrow" id="jump-prev-year" aria-label="Previous year"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
-        <label class="jump-year-label"><span>Year</span><input type="number" id="jump-year" inputmode="numeric" /></label>
-        <button type="button" class="nav-arrow" id="jump-next-year" aria-label="Next year"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="nav-arrow" id="jump-prev-year" aria-label="Previous year" data-i18n-aria="prevYear"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+        <label class="jump-year-label"><span data-i18n="year">Year</span><input type="number" id="jump-year" inputmode="numeric" /></label>
+        <button type="button" class="nav-arrow" id="jump-next-year" aria-label="Next year" data-i18n-aria="nextYear"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="jump-months" id="jump-months"></div>
-      <button type="button" class="pill jump-today" id="jump-today">Today</button>
+      <button type="button" class="pill jump-today" id="jump-today" data-i18n="today">Today</button>
     </dialog>
 
     <dialog id="ios-install" aria-labelledby="ios-install-h">
-      <h3 id="ios-install-h">Add to your Home Screen</h3>
+      <h3 id="ios-install-h" data-i18n="iosTitle">Add to your Home Screen</h3>
       <ol>
-        <li>Tap the <b>Share</b> button
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-label="Share icon"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0-12l-4 4m4-4l4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
-          in Safari's toolbar.</li>
-        <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
-        <li>Tap <b>Add</b>. The calendar opens like an app and works offline.</li>
+        <li data-i18n="iosStep1">Tap the Share button in Safari's toolbar.</li>
+        <li data-i18n="iosStep2">Scroll down and choose Add to Home Screen.</li>
+        <li data-i18n="iosStep3">Tap Add. The calendar opens like an app and works offline.</li>
       </ol>
-      <form method="dialog"><button class="pill">Got it</button></form>
+      <form method="dialog"><button class="pill" data-i18n="gotIt">Got it</button></form>
     </dialog>
 
     <script type="module" src="./src/app.js"></script>

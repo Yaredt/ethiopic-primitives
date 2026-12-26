@@ -36584,5 +36584,21 @@ export function movableReadingsFor(date, fasika) {
   };
 }
 
+/** A psalm verse in the Gitsawe's (Ethiopian/Septuagint) numbering → the Hebrew numbering
+ *  most Bibles use, the Amharic Bible included. Verse numbers agree except where the
+ *  Septuagint joins or splits psalms (LXX 9, 113, 114–115, 146–147). Mirrors bibles.py. */
+export function psalmInMostBibles(chapter, verse) {
+  const c = chapter, v = verse;
+  if (c <= 8 || c >= 148) return { chapter: c, verse: v };
+  if (c === 9) return v <= 20 ? { chapter: 9, verse: v } : { chapter: 10, verse: v - 21 };
+  if (c <= 112) return { chapter: c + 1, verse: v };
+  if (c === 113) return v <= 8 ? { chapter: 114, verse: v } : { chapter: 115, verse: v - 8 };
+  if (c === 114) return { chapter: 116, verse: v };
+  if (c === 115) return { chapter: 116, verse: v + 9 };
+  if (c <= 145) return { chapter: c + 1, verse: v };
+  if (c === 146) return { chapter: 147, verse: v };
+  return { chapter: 147, verse: v + 11 };
+}
+
 /** Month numbers (1–13) that have readings. */
 export const READINGS_MONTHS = Object.keys(DATA).map(Number);
