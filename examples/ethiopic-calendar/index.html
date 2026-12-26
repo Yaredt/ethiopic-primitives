@@ -93,38 +93,41 @@
       <aside class="side">
         <section class="card detail" id="detail" aria-live="polite"></section>
 
-        <section class="card" aria-labelledby="conv-h">
-          <h3 id="conv-h" data-i18n="convertDate">Convert a date</h3>
-          <div class="conv">
-            <label><span data-i18n="gregorian">Gregorian</span>
-              <input type="date" id="conv-greg" />
-            </label>
-            <div class="conv-out" id="conv-greg-out"></div>
-          </div>
-          <div class="conv">
-            <span class="lbl" data-i18n="ethiopian">Ethiopian</span>
-            <div class="eth-inputs">
-              <input type="number" id="conv-eth-day" min="1" max="30" aria-label="Day" data-i18n-aria="dayField" />
-              <select id="conv-eth-month" aria-label="Month" data-i18n-aria="month"></select>
-              <input type="number" id="conv-eth-year" aria-label="Year" data-i18n-aria="year" />
-            </div>
-            <div class="conv-out" id="conv-eth-out"></div>
-          </div>
-        </section>
-
-        <section class="card" aria-labelledby="fast-h">
-          <h3 id="fast-h"></h3>
-          <ul class="fasts" id="fasts"></ul>
-          <p class="note" data-i18n="fastsNote">Also every Wednesday and Friday, except in the fifty days from Fasika to Pentecost and when Genna or Timket falls on one. Dates follow the Ethiopian Orthodox Tewahedo Church; check with your parish for local practice.</p>
-        </section>
-
-        <section class="card" aria-labelledby="hol-h">
-          <h3 id="hol-h"></h3>
-          <div class="chips" id="hol-filter" role="group" aria-label="Filter holidays" data-i18n-aria="filterHolidays"></div>
-          <ul class="holidays" id="holidays"></ul>
-          <p class="note" data-i18n="holidaysNote">≈ marks estimated dates. Islamic holidays are fixed each year by moon sighting and may move by a day; Irreecha is set by the Abba Gadaa councils. Monthly saints' days follow the list published by ethiopianorthodox.org.</p>
-        </section>
       </aside>
+
+      <div class="more-cards">
+        <section class="card" aria-labelledby="conv-h">
+            <h3 id="conv-h" data-i18n="convertDate">Convert a date</h3>
+            <div class="conv">
+              <label><span data-i18n="gregorian">Gregorian</span>
+                <input type="date" id="conv-greg" />
+              </label>
+              <div class="conv-out" id="conv-greg-out"></div>
+            </div>
+            <div class="conv">
+              <span class="lbl" data-i18n="ethiopian">Ethiopian</span>
+              <div class="eth-inputs">
+                <input type="number" id="conv-eth-day" min="1" max="30" aria-label="Day" data-i18n-aria="dayField" />
+                <select id="conv-eth-month" aria-label="Month" data-i18n-aria="month"></select>
+                <input type="number" id="conv-eth-year" aria-label="Year" data-i18n-aria="year" />
+              </div>
+              <div class="conv-out" id="conv-eth-out"></div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="fast-h">
+            <h3 id="fast-h"></h3>
+            <ul class="fasts" id="fasts"></ul>
+            <p class="note" data-i18n="fastsNote">Also every Wednesday and Friday, except in the fifty days from Fasika to Pentecost and when Genna or Timket falls on one. Dates follow the Ethiopian Orthodox Tewahedo Church; check with your parish for local practice.</p>
+          </section>
+
+          <section class="card" aria-labelledby="hol-h">
+            <h3 id="hol-h"></h3>
+            <div class="chips" id="hol-filter" role="group" aria-label="Filter holidays" data-i18n-aria="filterHolidays"></div>
+            <ul class="holidays" id="holidays"></ul>
+            <p class="note" data-i18n="holidaysNote">≈ marks estimated dates. Islamic holidays are fixed each year by moon sighting and may move by a day; Irreecha is set by the Abba Gadaa councils. Monthly saints' days follow the list published by ethiopianorthodox.org.</p>
+          </section>
+      </div>
     </main>
 
     <footer class="foot">

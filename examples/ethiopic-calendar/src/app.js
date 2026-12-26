@@ -358,8 +358,10 @@ function readingsBlock(d) {
   // A reading with a resolvable reference opens to its verses (loaded on first open).
   const item = (file) => (x) => {
     const key = passageKey(x);
-    if (!key) return `<li><div class="r-row">${head(x)}</div></li>`;
-    return `<li><details class="r-open" data-file="${file}" data-key="${esc(key)}">
+    // the ምስባክ and the Gospels are the readings people look for first
+    const li = x.kind[1] === "Psalm" || x.kind[1] === "Gospel" ? '<li class="r-key">' : "<li>";
+    if (!key) return `${li}<div class="r-row">${head(x)}</div></li>`;
+    return `${li}<details class="r-open" data-file="${file}" data-key="${esc(key)}">
       <summary class="r-row">${head(x)}</summary>
       <div class="passage" aria-live="polite"></div>
     </details></li>`;
@@ -380,30 +382,26 @@ function readingsBlock(d) {
       <h4>${am ? "የሰንበት ንባባት" : "Sunday readings"}${sun.mezmur ? ` · <span lang="gez">${esc(sun.mezmur)}</span>` : ""}</h4>
       ${sun.season ? `<p class="r-saint" lang="gez">${esc(sun.season)}</p>` : ""}
       ${services(sun, "su")}
-      <p class="r-meta">${am
-        ? "ከግጻዌ ዘሰናብት። የትኛው ሰንበት በየትኛው ቀን እንደሚነበብ ከመጽሐፉ የወቅት መግለጫዎች የተሰላ ረቂቅ ነው፤ ካህናት ሊያረጋግጡት ይገባል።"
-        : "From the Sunday section (ግጻዌ ዘሰናብት). Which Sunday falls on which date is a draft worked out from the book's season lines; clergy should confirm it."}</p>
+      <p class="r-meta">${am ? "ግጻዌ ዘሰናብት · የቀኑ አወሳሰን ረቂቅ ነው" : "Sunday section (ግጻዌ ዘሰናብት) · date rule is a draft"}</p>
     </div>`;
   }
   const movable = mov ? `<div class="r-sunday">
       <h4>${am ? "የተውሳክ በዓል ንባባት" : "Movable feast readings"} · <span lang="gez">${esc(mov.group || "")}</span></h4>
       <p class="r-saint" lang="gez">${esc(mov.heading)}</p>
       ${services(mov, "su")}
-      <p class="r-meta">${am
-        ? "በተውሳክ ለሚወጡ ለሚወርዱ በዓላትና አጽዋማት። ቀኑ ከፋሲካ ተቈጥሮ የተሰላ ረቂቅ ነው፤ ካህናት ሊያረጋግጡት ይገባል።"
-        : "From the book's section on movable feasts and fasts. The day is counted from Fasika as a draft; clergy should confirm it."}</p>
+      <p class="r-meta">${am ? "የተውሳክ በዓላት · ቀኑ ከፋሲካ ተቈጥሯል (ረቂቅ)" : "Movable feasts · day counted from Fasika (draft)"}</p>
     </div>` : "";
   return `<div class="readings">
     <h4>${am ? "የዕለቱ ንባባት" : "Readings of the day"}</h4>
-    <p class="r-hint">${am ? "ለማንበብ ንባቡን ይንኩ" : "Tap a reading to read it"}</p>
+    <p class="r-hint">${am
+      ? "ለማንበብ ንባቡን ይንኩ · ረቂቅ ነው፤ ? ያለበት ቍጥር ገና አልተመሳከረም"
+      : "Tap a reading to read it · Draft: ? marks a number not yet checked"}</p>
     ${movable}
     ${sunday}
     ${r ? `<p class="r-saint" lang="gez">${esc(r.commemoration)}</p>
     ${(sun && !sun.missing) || mov ? `<h5 class="r-sub">${am ? "የዕለቱ (የወሩ ቀን) ንባባት" : "Readings for the date"}</h5>` : ""}
     ${services(r, String(d.month).padStart(2, "0"))}` : ""}
-    <p class="r-meta">${am
-      ? "ከመጽሐፈ ግጻዌ። ረቂቅ ነው፤ ገና በሰው አልተረጋገጠም፤ ? ያለበት ቍጥር መመሳከር ይፈልጋል።"
-      : "From the መጽሐፈ ግጻዌ (lectionary). Draft: not yet checked by a person; ? marks a number to verify."}</p>
+    <p class="r-meta">${am ? "ምንጭ፦ መጽሐፈ ግጻዌ" : "Source: the መጽሐፈ ግጻዌ (lectionary)"}</p>
   </div>`;
 }
 
