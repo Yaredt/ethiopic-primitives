@@ -47,6 +47,15 @@ function todayEthiopian() {
 }
 
 const today = todayEthiopian();
+/** A date from the link (?d=YYYY-MM-DD, Ethiopian), so a shared day opens on that day. */
+function linkedDate() {
+  try {
+    const m = /^(\d{1,4})-(\d{1,2})-(\d{1,2})$/.exec(new URLSearchParams(location.search).get("d") || "");
+    if (!m) return null;
+    return new EthiopianDate(Number(m[1]), Number(m[2]), Number(m[3]));
+  } catch { return null; }
+}
+const start = linkedDate() || today;
 const state = {
   lang: loadPref("lang", "am", ["am", "en"]),
   numerals: loadPref("num", "arabic", ["arabic", "geez"]),
@@ -55,10 +64,12 @@ const state = {
   fasts: loadPref("fasts", "on", ["on", "off"]),
   saints: loadPref("saints", "on", ["on", "off"]),
   holFilter: loadPref("holFilter", "all", ["all", "public", ...GROUPS.map((g) => g.key)]),
-  year: today.year,
-  month: today.month,
-  selected: today,
+  year: start.year,
+  month: start.month,
+  selected: start,
+  holQuery: "",
 };
+const ethIso = (d) => `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
 
 // --- formatting ---------------------------------------------------------------------
 function esc(s) {
@@ -197,6 +208,11 @@ function renderMonth() {
   });
   html += "</div>";
   html += legend();
+  const monthHols = holidaysFor(year).filter((h) => h.date.month === month && shown(h));
+  if (monthHols.length) {
+    html += `<div class="month-feasts"><h4>${esc(t("thisMonth"))}</h4><ul>${monthHols.map((h) =>
+      `<li class="${h.kind}"><button type="button" data-jdn="${h.date.toJdn()}"><b>${esc(n(h.date.day))}</b> ${esc(shortName(h))}${h.estimated ? " ≈" : ""}</button></li>`).join("")}</ul></div>`;
+  }
 
   if (month === 13) {
     const days = EthiopianDate.daysInMonth(year, 13);
@@ -319,6 +335,24 @@ function monthlyBlock(d) {
 }
 
 /** The day's Bible readings from the መጽሐፈ ግጻዌ (draft data in readings.js), when transcribed. */
+let shareText = "";
+async function shareReadings() {
+  const title = "Zemen Calendar";
+  try {
+    if (navigator.share) { await navigator.share({ title, text: shareText }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(shareText); toast(t("copied")); }
+  catch { window.prompt("", shareText); }
+}
+function toast(msg) {
+  let el = document.getElementById("toast");
+  if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
 // Fasika of an Ethiopian year (for the Sunday readings), cached per year.
 const fasikaCache = new Map();
 function fasikaOf(year) {
@@ -391,8 +425,23 @@ function readingsBlock(d) {
       ${services(mov, "su")}
       <p class="r-meta">${am ? "የተውሳክ በዓላት · ቀኑ ከፋሲካ ተቈጥሯል (ረቂቅ)" : "Movable feasts · day counted from Fasika (draft)"}</p>
     </div>` : "";
+  // plain-text version for the Share button
+  const plain = (x) => `${ref(x)}${alt(x).replace(/<[^>]+>/g, "")}`;
+  const lines = [`${t("readingsOf")} ${ethLong(d)}`];
+  const addSet = (label, set) => {
+    if (!set) return;
+    if (set.heading) lines.push(set.heading);
+    if (set.morning.length) lines.push(`${am ? "ዘነግህ" : "Morning"}: ${set.morning.map(plain).join(" · ")}`);
+    if (set.kidase.length) lines.push(`${am ? "ዘቅዳሴ" : "Kidase"}: ${set.kidase.map(plain).join(" · ")}`);
+  };
+  if (mov) addSet("", mov);
+  if (sun && !sun.missing) addSet("", sun);
+  if (r) { lines.push(r.commemoration); addSet("", { morning: r.morning, kidase: r.kidase }); }
+  lines.push(`https://zemencalendars.com/?d=${ethIso(d)}`);
+  shareText = lines.join("\n");
   return `<div class="readings">
-    <h4>${am ? "የዕለቱ ንባባት" : "Readings of the day"}</h4>
+    <div class="r-head"><h4>${am ? "የዕለቱ ንባባት" : "Readings of the day"}</h4>
+      <button type="button" class="r-share" data-share aria-label="${esc(t("shareReadings"))}">${esc(t("share"))}</button></div>
     <p class="r-hint">${am
       ? "ለማንበብ ንባቡን ይንኩ · ረቂቅ ነው፤ ? ያለበት ቍጥር ገና አልተመሳከረም"
       : "Tap a reading to read it · Draft: ? marks a number not yet checked"}</p>
@@ -535,7 +584,8 @@ function renderFasts() {
 function renderHolidays() {
   const y = state.year;
   const all = holidaysFor(y);
-  const list = all.filter(shown);
+  const q = state.holQuery.trim().toLowerCase();
+  const list = all.filter(shown).filter((h) => !q || h.am.includes(q) || h.en.toLowerCase().includes(q));
   $("hol-h").textContent = `${t("holidays")} · ${n(y)}`;
   const chips = [
     { key: "all", label: t("all") },
@@ -617,6 +667,7 @@ function syncConverter(d) {
 // --- actions --------------------------------------------------------------------------
 function select(d, { focus = false } = {}) {
   state.selected = d;
+  try { history.replaceState(null, "", d.toJdn() === today.toJdn() ? location.pathname : `?d=${ethIso(d)}`); } catch { /* file:// */ }
   state.year = d.year;
   state.month = d.month;
   render();
@@ -740,6 +791,8 @@ document.addEventListener("click", (e) => {
     render();
     return;
   }
+  if (t.dataset.share !== undefined) { shareReadings(); return; }
+  if (t.dataset.ics !== undefined) { downloadIcs(); return; }
   if (t.id === "back-to-cal") {
     document.querySelector(".cal").scrollIntoView({ behavior: smoothScroll(), block: "start" });
     return;
@@ -767,6 +820,40 @@ $("theme-btn").addEventListener("click", () => {
   savePref("theme", state.theme);
   render();
 });
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "hol-search") { state.holQuery = e.target.value; renderHolidays(); }
+});
+
+// --- calendar export (.ics): the year's fasts and the holidays shown, so the phone's own
+// calendar app gives the reminders --------------------------------------------------------
+function icsDate(d) {
+  const g = d.toGregorian();
+  return `${g.year}${String(g.month).padStart(2, "0")}${String(g.day).padStart(2, "0")}`;
+}
+function icsEscape(s) { return String(s).replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n"); }
+function downloadIcs() {
+  const y = state.year;
+  const name = (x) => (state.lang === "am" ? x.am : x.en);
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const ev = [];
+  const add = (uid, summary, start, endExclusive, desc) => ev.push([
+    "BEGIN:VEVENT", `UID:${uid}@zemencalendars.com`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${icsDate(start)}`, `DTEND;VALUE=DATE:${icsDate(endExclusive)}`,
+    `SUMMARY:${icsEscape(summary)}`, desc ? `DESCRIPTION:${icsEscape(desc)}` : null, "TRANSP:TRANSPARENT",
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsEscape(summary)}`, "TRIGGER:-PT6H", "END:VALARM",
+    "END:VEVENT",
+  ].filter(Boolean).join("\r\n"));
+  for (const f of fastsFor(y)) add(`fast-${f.start.toJdn()}`, name(f), f.start, f.end.addDays(1), ethShort(f.start) + " – " + ethShort(f.end));
+  for (const h of holidaysFor(y).filter(shown)) add(`hol-${h.date.toJdn()}-${h.en.replace(/[^A-Za-z]/g, "").slice(0, 24)}`, name(h), h.date, h.date.addDays(1), ethLong(h.date));
+  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zemen Calendar//zemencalendars.com//EN", "CALSCALE:GREGORIAN",
+    `X-WR-CALNAME:Zemen ${y}`, ...ev, "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], { type: "text/calendar" }));
+  a.download = `zemen-${y}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 
 document.addEventListener("change", (e) => {
   if (e.target.id === "saints-toggle") {

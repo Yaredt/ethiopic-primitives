@@ -83,6 +83,15 @@ const T = {
   iosStep2: ["Scroll down and choose Add to Home Screen.", "ወደ ታች ወርደው «Add to Home Screen»ን ይምረጡ።"],
   iosStep3: ["Tap Add. The calendar opens like an app and works offline.", "«Add»ን ይንኩ። ቀን መቁጠሪያው እንደ መተግበሪያ ይከፈታል፤ ያለ ኢንተርኔትም ይሠራል።"],
   gotIt: ["Got it", "እሺ"],
+  // phase 3
+  share: ["Share", "አጋራ"],
+  shareReadings: ["Share the readings", "ንባባቱን አጋራ"],
+  copied: ["Copied — paste it anywhere", "ተቀድቷል — የትም መለጠፍ ይችላሉ"],
+  readingsOf: ["Readings for", "የዕለቱ ንባባት፦"],
+  searchFeasts: ["Find a feast or holiday…", "በዓል ይፈልጉ…"],
+  addToCalendar: ["Add to my calendar", "ወደ ስልኬ ቀን መቁጠሪያ ጨምር"],
+  addToCalendarHint: ["Downloads the year's fasts and the holidays shown, with a reminder the evening before, for Google, Apple or Outlook calendars.", "የዓመቱን አጽዋማትና የሚታዩትን በዓላት ከዋዜማው ማስታወሻ ጋር ለGoogle፣ Apple ወይም Outlook ቀን መቁጠሪያ ያወርዳል።"],
+  thisMonth: ["This month", "በዚህ ወር"],
 };
 
 let lang = "en";
@@ -100,6 +109,7 @@ export const GREG_MONTHS_AM = ["ጃንዩወሪ", "ፌብሩወሪ", "ማርች"
 /** Fill every [data-i18n] (text) and [data-i18n-aria] (aria-label/title) element. */
 export function applyStatic(root = document) {
   for (const el of root.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const el of root.querySelectorAll("[data-i18n-placeholder]")) el.setAttribute("placeholder", t(el.dataset.i18nPlaceholder));
   for (const el of root.querySelectorAll("[data-i18n-aria]")) {
     const v = t(el.dataset.i18nAria);
     el.setAttribute("aria-label", v);

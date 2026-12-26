@@ -724,3 +724,21 @@ kbd {
 .detail details.more > summary::-webkit-details-marker { display: none; }
 .detail details.more > summary::before { content: "▸ "; }
 .detail details.more[open] > summary::before { content: "▾ "; }
+/* --- phase 3: month feasts list, share, search, calendar export ---------------------- */
+.month-feasts { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.month-feasts h4 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.month-feasts ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.month-feasts button { width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; padding: 10px 8px; min-height: 44px; border-radius: 8px; display: flex; gap: 10px; align-items: baseline; }
+.month-feasts button:hover { background: var(--hover); }
+.month-feasts b { min-width: 2.2em; font-variant-numeric: tabular-nums; }
+.month-feasts li.public b { color: var(--red); }
+.month-feasts li.observance b { color: var(--gold); }
+@media (max-width: 640px) { .month-feasts { display: block; } }
+.readings .r-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.readings .r-head h4 { margin: 0; }
+.readings .r-share { border: 1px solid var(--line); background: transparent; color: var(--green); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+@media (pointer: coarse) { .readings .r-share { min-height: 40px; } }
+.hol-search { width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--hover); color: var(--ink); font: inherit; font-size: 14px; }
+.ics-btn { margin-top: 12px; width: 100%; height: auto; min-height: 44px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--card); padding: 10px 16px; border-radius: 999px; font-size: 14px; transition: opacity .2s, transform .2s; z-index: 50; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
